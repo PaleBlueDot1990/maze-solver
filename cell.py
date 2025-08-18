@@ -2,8 +2,12 @@ from point import Point
 from line import Line 
 
 class Cell:
-    #Optional window attribute is only for unit test purposes.
-    #For production purposes, window must always be non None.
+    # Window attribute is optional because creating unit tests 
+    # with an instantiated window object is tricky. For unit 
+    # tests, the window object is set to None so as to test the 
+    # functional correctness of the code. For production purposes 
+    # window must always be non None.
+    
     def __init__(self, window=None):
         self.has_left_wall = True 
         self.has_right_wall = True 
