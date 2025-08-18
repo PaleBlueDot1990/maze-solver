@@ -12,8 +12,8 @@ from maze import Maze
 
 def main():
     print("Welcome to Maze Solver!")
-    win = Window(800, 600)
-    maze =  Maze(40, 30, 13, 17, 40, 40, win, 5)
+    win = Window(1500, 800)
+    maze =  Maze(30, 30, 30, 60, 22, 22, win)
     maze.solve()
     win.wait_for_close()
 

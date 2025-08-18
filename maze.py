@@ -44,7 +44,7 @@ class Maze:
     def __animate(self):
         if self.__win is not None:
             self.__win.redraw()
-        sleep(0.05)
+        sleep(0.01)
     
 
     def __break_entrance_and_exit(self):
@@ -56,35 +56,34 @@ class Maze:
     
     def __break_walls_r(self, row, col):
         self.__cells[row][col].visited = True 
+
+        directions = {
+            "right":  (0, 1,  "has_right_wall",  "has_left_wall"),
+            "left":   (0, -1, "has_left_wall",   "has_right_wall"),
+            "up":     (-1, 0, "has_top_wall",    "has_bottom_wall"),
+            "down":   (1, 0,  "has_bottom_wall", "has_top_wall"),
+        }
+
         while True:
-            cells_to_move_to = []
-            if col+1 < self.__num_cols and not self.__cells[row][col+1].visited:
-                cells_to_move_to.append("right_cell")
-            if col-1 >= 0 and not self.__cells[row][col-1].visited:
-                cells_to_move_to.append("left_cell")
-            if row-1 >= 0 and not self.__cells[row-1][col].visited:
-                cells_to_move_to.append("top_cell")
-            if row+1 < self.__num_rows and not self.__cells[row+1][col].visited:
-                cells_to_move_to.append("bottom_cell")
-            
-            if len(cells_to_move_to) == 0:
-                self.__draw_cell(row,col)
+            neighbors = []
+
+            for _, (dr, dc, wall, opp_wall) in directions.items():
+                new_r, new_c = row + dr, col + dc
+                if (0 <= new_r < self.__num_rows and 
+                    0 <= new_c < self.__num_cols and 
+                    not self.__cells[new_r][new_c].visited):
+                    neighbors.append((new_r, new_c, wall, opp_wall))
+
+            if not neighbors:
+                self.__draw_cell(row, col)
                 return
-            
-            rand_idx = random.randint(0, len(cells_to_move_to)-1)
-            if cells_to_move_to[rand_idx] == "right_cell":
-                self.__cells[row][col].has_right_wall = False 
-                self.__break_walls_r(row, col+1)
-            elif cells_to_move_to[rand_idx] == "left_cell":
-                self.__cells[row][col].has_left_wall = False
-                self.__break_walls_r(row, col-1)
-            elif cells_to_move_to[rand_idx] == "top_cell":
-                self.__cells[row][col].has_top_wall = False 
-                self.__break_walls_r(row-1, col)
-            elif cells_to_move_to[rand_idx] == "bottom_cell":
-                self.__cells[row][col].has_bottom_wall = False
-                self.__break_walls_r(row+1, col)
-    
+
+            new_r, new_c, wall, opp_wall = random.choice(neighbors)
+            setattr(self.__cells[row][col], wall, False)
+            setattr(self.__cells[new_r][new_c], opp_wall, False)
+
+            self.__break_walls_r(new_r, new_c)
+
 
     def __reset_cells_visited(self):
         for i in range(0, self.__num_rows):
@@ -113,7 +112,10 @@ class Maze:
             next_row = row + dirs[i][0]
             next_col = col + dirs[i][1]
 
-            if (next_row >= 0 and next_row < self.__num_rows and next_col >= 0 and next_col < self.__num_cols and not has_walls[i] and not self.__cells[next_row][next_col].visited):
+            if (0 <= next_row < self.__num_rows and 
+                0 <= next_col < self.__num_cols and 
+                not has_walls[i] and 
+                not self.__cells[next_row][next_col].visited):
                 self.__cells[row][col].draw_move(self.__cells[next_row][next_col])
                 solved = self.__solve_r(next_row, next_col)
                 if solved:

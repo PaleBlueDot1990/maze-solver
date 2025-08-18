@@ -18,45 +18,34 @@ class Cell:
 
     
     def draw(self, x1, y1, x2, y2):
-        self.__x1 = x1 
-        self.__y1 = y1 
-        self.__x2 = x2 
-        self.__y2 = y2 
+        self.__x1 = x1
+        self.__y1 = y1
+        self.__x2 = x2
+        self.__y2 = y2
 
-        top_left_point = Point(self.__x1, self.__y1)
-        top_right_point = Point(self.__x2, self.__y1)
-        bottom_left_point = Point(self.__x1, self.__y2)
-        bottom_right_point = Point(self.__x2, self.__y2)
+        top_left = Point(self.__x1, self.__y1)
+        top_right = Point(self.__x2, self.__y1)
+        bottom_left = Point(self.__x1, self.__y2)
+        bottom_right = Point(self.__x2, self.__y2)
 
-        left_wall = Line(top_left_point, bottom_left_point)
-        if self.has_left_wall and self.__win is not None:
-            self.__win.draw_line(left_wall, "black")
-        elif not self.has_left_wall and self.__win is not None:
-            self.__win.draw_line(left_wall, "white")
-        
-        right_wall = Line(top_right_point, bottom_right_point)
-        if self.has_right_wall and self.__win is not None:
-            self.__win.draw_line(right_wall, "black")
-        elif not self.has_right_wall and self.__win is not None:
-            self.__win.draw_line(right_wall, "white")
+        walls = [
+            (Line(top_left, bottom_left), self.has_left_wall),
+            (Line(top_right, bottom_right), self.has_right_wall),
+            (Line(top_left, top_right), self.has_top_wall),
+            (Line(bottom_left, bottom_right), self.has_bottom_wall),
+        ]
 
-        top_wall = Line(top_left_point, top_right_point)
-        if self.has_top_wall and self.__win is not None:
-            self.__win.draw_line(top_wall, "black")
-        elif not self.has_top_wall and self.__win is not None:
-            self.__win.draw_line(top_wall, "white")
-        
-        bottom_wall = Line(bottom_left_point, bottom_right_point)
-        if self.has_bottom_wall and self.__win is not None:
-            self.__win.draw_line(bottom_wall, "black")
-        elif not self.has_bottom_wall and self.__win is not None:
-            self.__win.draw_line(bottom_wall, "white")
+        if self.__win is not None:
+            for wall, has_wall in walls:
+                color = "black" if has_wall else "white"
+                self.__win.draw_line(wall, color)
+
 
     
     def draw_move(self, to_cell, undo=False):
-        move_line_color = "red"
+        move_line_color = "green"
         if undo:
-            move_line_color = "gray"
+            move_line_color = "red"
         
         cell1_mid_x = (self.__x1 + self.__x2) / 2
         cell1_mid_y = (self.__y1 + self.__y2) / 2
