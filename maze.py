@@ -3,8 +3,19 @@ from cell import Cell
 from time import sleep
 
 class Maze:
-    #Optional window attribute is only for unit test purposes.
-    #For production purposes, window must always be non None.
+    # Window attribute is optional because creating unit tests 
+    # with an instantiated window object is tricky. For unit 
+    # tests, the window object is set to None so as to test the 
+    # functional correctness of the code. For production purposes 
+    # window must always be non None.
+
+    # The seed is optional so as to ensure that every time the 
+    # maze is created, the walls broken down are random in 
+    # nature, hence creating different mazes every time. If 
+    # a seed is provided, the same maze will be created every-
+    # time with that same seed. The latter can be helpful during 
+    # debugging of any issue in the code. 
+
     def __init__(self, x1, y1, 
                 num_rows, num_cols,
                 cell_size_x, cell_size_y, 
